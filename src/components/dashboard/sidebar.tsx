@@ -87,12 +87,12 @@ export function Sidebar() {
       <div className="border-t border-border p-4">
         <div className={cn("flex items-center gap-3", collapsed && "justify-center")}>
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-purple-600 text-xs font-bold text-white">
-            A
+            KS
           </div>
           {!collapsed && (
             <div className="flex flex-col">
-              <span className="text-sm font-medium text-foreground">Admin</span>
-              <span className="text-xs text-muted-foreground">admin@jungletic.com</span>
+              <span className="text-sm font-medium text-foreground">Kevin Segura</span>
+              <span className="text-xs text-muted-foreground">kevinseguraarias@gmail.com</span>
             </div>
           )}
         </div>

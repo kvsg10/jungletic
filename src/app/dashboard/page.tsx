@@ -10,7 +10,7 @@ export default function DashboardPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Dashboard</h1>
         <p className="text-sm text-muted-foreground">
-          Welcome back, Admin. Here&apos;s what&apos;s happening today.
+          Welcome back, Kevin. Here&apos;s what&apos;s happening today.
         </p>
       </div>
 

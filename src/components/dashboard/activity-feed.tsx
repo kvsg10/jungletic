@@ -8,14 +8,14 @@ import type { Activity } from "@/types";
 const recentActivity: Activity[] = [
   {
     id: "1",
-    user: "Sarah Chen",
+    user: "Kevin Segura",
     action: "created",
     target: "new user account",
     timestamp: "2 minutes ago",
   },
   {
     id: "2",
-    user: "Marcus Johnson",
+    user: "Kevin Segura",
     action: "updated",
     target: "system settings",
     timestamp: "15 minutes ago",
@@ -29,9 +29,9 @@ const recentActivity: Activity[] = [
   },
   {
     id: "4",
-    user: "Elena Rodriguez",
-    action: "deleted",
-    target: "3 inactive accounts",
+    user: "Kevin Segura",
+    action: "deployed",
+    target: "dashboard to production",
     timestamp: "2 hours ago",
   },
   {

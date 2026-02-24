@@ -25,7 +25,7 @@ function ToggleSwitch({ enabled, onChange }: { enabled: boolean; onChange: () =>
 export default function SettingsPage() {
   const [settings, setSettings] = useState({
     siteName: "Jungletic",
-    siteUrl: "https://jungletic.com",
+    siteUrl: "",
     emailNotifications: true,
     pushNotifications: false,
     twoFactor: true,

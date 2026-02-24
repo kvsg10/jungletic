@@ -1,96 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { User, ApiResponse, PaginatedResponse } from "@/types";
+import { getUsers, createUser, updateUser, deleteUser } from "@/lib/db";
 
-// ── Mock Data ───────────────────────────────────────────────────────────────
-
-const users: User[] = [
-  {
-    id: "1",
-    name: "Sarah Chen",
-    email: "sarah@jungletic.com",
-    role: "admin",
-    status: "active",
-    createdAt: "2025-11-15T10:00:00Z",
-    lastLogin: "2026-02-23T09:30:00Z",
-  },
-  {
-    id: "2",
-    name: "Marcus Johnson",
-    email: "marcus@jungletic.com",
-    role: "editor",
-    status: "active",
-    createdAt: "2025-12-01T14:00:00Z",
-    lastLogin: "2026-02-22T16:45:00Z",
-  },
-  {
-    id: "3",
-    name: "Elena Rodriguez",
-    email: "elena@jungletic.com",
-    role: "viewer",
-    status: "active",
-    createdAt: "2026-01-10T08:00:00Z",
-    lastLogin: "2026-02-20T11:15:00Z",
-  },
-  {
-    id: "4",
-    name: "James Park",
-    email: "james@jungletic.com",
-    role: "editor",
-    status: "inactive",
-    createdAt: "2026-01-20T12:00:00Z",
-    lastLogin: "2026-01-30T10:00:00Z",
-  },
-  {
-    id: "5",
-    name: "Aisha Patel",
-    email: "aisha@jungletic.com",
-    role: "viewer",
-    status: "suspended",
-    createdAt: "2025-12-15T09:00:00Z",
-    lastLogin: "2026-02-10T14:30:00Z",
-  },
-];
-
-// ── GET /api/users ── List all users with pagination ────────────────────────
+// ── GET /api/users ── List users with filters and pagination ────────────────
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const page = parseInt(searchParams.get("page") || "1");
-  const pageSize = parseInt(searchParams.get("pageSize") || "10");
-  const search = searchParams.get("search")?.toLowerCase();
-  const role = searchParams.get("role");
-  const status = searchParams.get("status");
 
-  let filtered = [...users];
-
-  if (search) {
-    filtered = filtered.filter(
-      (u) =>
-        u.name.toLowerCase().includes(search) ||
-        u.email.toLowerCase().includes(search)
-    );
-  }
-
-  if (role) {
-    filtered = filtered.filter((u) => u.role === role);
-  }
-
-  if (status) {
-    filtered = filtered.filter((u) => u.status === status);
-  }
-
-  const total = filtered.length;
-  const totalPages = Math.ceil(total / pageSize);
-  const start = (page - 1) * pageSize;
-  const data = filtered.slice(start, start + pageSize);
+  const result = getUsers({
+    search: searchParams.get("search") || undefined,
+    role: searchParams.get("role") || undefined,
+    status: searchParams.get("status") || undefined,
+    page: parseInt(searchParams.get("page") || "1"),
+    pageSize: parseInt(searchParams.get("pageSize") || "50"),
+  });
 
   return NextResponse.json<PaginatedResponse<User>>({
     success: true,
-    data,
-    total,
-    page,
-    pageSize,
-    totalPages,
+    data: result.data,
+    total: result.total,
+    page: result.page,
+    pageSize: result.pageSize,
+    totalPages: result.totalPages,
   });
 }
 
@@ -100,24 +31,90 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    const newUser: User = {
-      id: String(users.length + 1),
+    if (!body.name || !body.email) {
+      return NextResponse.json<ApiResponse<null>>(
+        { success: false, error: "Name and email are required" },
+        { status: 400 }
+      );
+    }
+
+    const user = createUser({
       name: body.name,
       email: body.email,
-      role: body.role || "viewer",
-      status: "active",
-      createdAt: new Date().toISOString(),
-    };
-
-    users.push(newUser);
+      role: body.role,
+    });
 
     return NextResponse.json<ApiResponse<User>>(
-      { success: true, data: newUser, message: "User created successfully" },
+      { success: true, data: user, message: "User created successfully" },
       { status: 201 }
     );
-  } catch {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to create user";
     return NextResponse.json<ApiResponse<null>>(
-      { success: false, error: "Invalid request body" },
+      { success: false, error: message },
+      { status: 400 }
+    );
+  }
+}
+
+// ── PUT /api/users ── Update an existing user ───────────────────────────────
+
+export async function PUT(request: NextRequest) {
+  try {
+    const body = await request.json();
+
+    if (!body.id) {
+      return NextResponse.json<ApiResponse<null>>(
+        { success: false, error: "User ID is required" },
+        { status: 400 }
+      );
+    }
+
+    const user = updateUser(body.id, {
+      name: body.name,
+      email: body.email,
+      role: body.role,
+      status: body.status,
+    });
+
+    return NextResponse.json<ApiResponse<User>>({
+      success: true,
+      data: user,
+      message: "User updated successfully",
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to update user";
+    return NextResponse.json<ApiResponse<null>>(
+      { success: false, error: message },
+      { status: 400 }
+    );
+  }
+}
+
+// ── DELETE /api/users ── Delete a user ──────────────────────────────────────
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json<ApiResponse<null>>(
+        { success: false, error: "User ID is required" },
+        { status: 400 }
+      );
+    }
+
+    deleteUser(id);
+
+    return NextResponse.json<ApiResponse<null>>({
+      success: true,
+      message: "User deleted successfully",
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to delete user";
+    return NextResponse.json<ApiResponse<null>>(
+      { success: false, error: message },
       { status: 400 }
     );
   }
