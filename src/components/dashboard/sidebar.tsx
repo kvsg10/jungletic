@@ -10,6 +10,7 @@ import {
   Settings,
   BarChart3,
   Bot,
+  Instagram,
   ChevronLeft,
   ChevronRight,
   Zap,
@@ -17,6 +18,7 @@ import {
 
 const navigation = [
   { name: "Overview", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Instagram", href: "/dashboard/instagram", icon: Instagram },
   { name: "Users", href: "/dashboard/users", icon: Users },
   { name: "Analytics", href: "/dashboard/analytics", icon: BarChart3 },
   { name: "AI Assistant", href: "/dashboard/ai", icon: Bot },
